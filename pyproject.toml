@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "manim-studio-portable"
+version = "0.9.0"
+description = "Portable Manim Studio with Manim CE 0.19.2 compatibility"
+readme = "README.md"
+requires-python = ">=3.10,<3.14"
+authors = [
+  { name = "Manim Studio Portable Contributors" }
+]
+license = { text = "MIT" }
+dependencies = [
+  "manim==0.19.2",
+  "PyQt6>=6.6,<7",
+  "Pillow>=10.0",
+  "numpy>=1.26"
+]
+
+[project.scripts]
+manim-studio = "manim_studio.__main__:main"
+
+[project.entry-points."manim.plugins"]
+manim_studio = "manim_studio"
+
+[project.optional-dependencies]
+build = [
+  "pyinstaller>=6.11",
+  "build>=1.2"
+]
+
+[tool.setuptools]
+package-dir = { "" = "app" }
+
+[tool.setuptools.packages.find]
+where = ["app"]

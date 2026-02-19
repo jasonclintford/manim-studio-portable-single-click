@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+HERE="$(cd -- "$(dirname -- "$0")" && pwd)"
+APP_ROOT="${HERE}/usr/lib/manim-studio"
+
+export MANIM_STUDIO_PORTABLE_ROOT="${APP_ROOT}"
+exec "${APP_ROOT}/ManimStudioPortable" "$@"

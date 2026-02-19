@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Manim Studio Portable
+Comment=Live GUI for Manim animations
+Exec=manim-studio
+Icon=manim-studio
+Categories=Graphics;Development;
+Terminal=false

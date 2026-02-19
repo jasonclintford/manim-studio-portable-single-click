@@ -1,0 +1,93 @@
+name: Build Release Artifacts
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  windows-installer:
+    runs-on: windows-2022
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Setup Inno Setup
+        uses: Minionguyjpro/Inno-Setup-Action@v1.2.2
+        with:
+          path: C:\Program Files (x86)\Inno Setup 6
+
+      - name: Build installer
+        shell: pwsh
+        run: ./scripts/build_windows.ps1
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: manim-studio-windows
+          path: |
+            dist/windows/ManimStudioPortableSetup.exe
+            dist/windows/ManimStudioPortable.zip
+          if-no-files-found: warn
+
+  linux-appimage:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Linux deps
+        run: |
+          sudo apt-get update
+          FUSE_PKG=libfuse2
+          if ! apt-cache show "${FUSE_PKG}" >/dev/null 2>&1; then
+            FUSE_PKG=libfuse2t64
+          fi
+          sudo apt-get install -y ffmpeg libcairo2-dev libpango1.0-dev pkg-config pango1.0-tools "${FUSE_PKG}"
+
+      - name: Build AppImage
+        run: ./scripts/build_linux_appimage.sh
+
+      - name: Upload Linux artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: manim-studio-linux
+          path: dist/linux/ManimStudioPortable-x86_64.AppImage
+
+  publish:
+    runs-on: ubuntu-latest
+    needs: [windows-installer, linux-appimage]
+
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-artifacts
+
+      - name: Generate checksums
+        run: |
+          cd release-artifacts
+          find . -type f -exec sha256sum {} \; > SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release-artifacts/**/ManimStudioPortableSetup.exe
+            release-artifacts/**/ManimStudioPortable.zip
+            release-artifacts/**/ManimStudioPortable-x86_64.AppImage
+            release-artifacts/SHA256SUMS.txt
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
